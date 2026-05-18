@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mega Giveaway — Coupon Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg-1: #050814;
+    --bg-2: #0a1226;
+    --accent-cyan: #00e6ff;
+    --accent-amber: #ffb547;
+    --accent-magenta: #ff3d8a;
+    --accent-gold: #ffd166;
+    --text: #eaf2ff;
+    --muted: #8ea0c2;
+    --glass: rgba(255,255,255,0.06);
+    --glass-strong: rgba(255,255,255,0.09);
+    --glass-border: rgba(255,255,255,0.14);
+    --danger: #ff5577;
+    --success: #2ee6a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg-1); color: var(--text);
+    overflow-x: hidden; position: relative; line-height: 1.5;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(0,230,255,0.18), transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(255,61,138,0.15), transparent 50%),
+      radial-gradient(circle at 50% 100%, rgba(255,181,71,0.10), transparent 55%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: 1180px; margin: 0 auto;
+    padding: 32px 24px 120px;
+  }
+
+  /* HEADER */
+  header.hero { text-align: center; padding: 24px 16px 56px; }
+  .brand-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 18px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.25em;
+    color: var(--accent-cyan); text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .brand-tag .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 12px var(--accent-cyan);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+  h1.title {
+    font-family: 'Bricolage Grotesque', serif;
+    font-weight: 800;
+    font-size: clamp(44px, 8vw, 92px);
+    line-height: 0.95; letter-spacing: -0.04em;
+    margin-bottom: 18px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent-cyan) 55%, var(--accent-amber) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  h1.title span.flash {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent-amber), var(--accent-magenta));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-style: italic;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: clamp(15px, 2vw, 18px);
+    max-width: 580px; margin: 0 auto 22px;
+  }
+  .shop-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--accent-amber);
+    letter-spacing: 0.15em; text-transform: uppercase;
+  }
+
+  /* SECTION HEADS */
+  .section-head { text-align: center; margin: 0 0 32px; }
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.3em;
+    color: var(--accent-cyan); text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .section-head h2 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -0.025em; color: var(--text);
+  }
+  .section-head h2 em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--accent-amber), var(--accent-magenta));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* WINNERS */
+  .winners-showcase { margin-bottom: 72px; }
+  .winners-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .winner-card {
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 22px 20px;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: slideIn 0.5s ease backwards;
+  }
+  .winner-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 48px -20px rgba(0,0,0,0.5);
+  }
+  .winner-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--tier-color, var(--accent-cyan)), transparent);
+  }
+  .winner-card::after {
+    content: ''; position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    background: var(--tier-color, var(--accent-cyan));
+    opacity: 0.08; border-radius: 50%;
+    filter: blur(20px);
+  }
+  .winner-card.tier-1 { --tier-color: var(--accent-gold); }
+  .winner-card.tier-2 { --tier-color: #c0c8d4; }
+  .winner-card.tier-3 { --tier-color: #cd7f32; }
+  .winner-card.tier-4 { --tier-color: var(--accent-cyan); }
+  .winner-card.tier-5 { --tier-color: var(--accent-magenta); }
+  .winner-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--tier-color);
+    color: var(--tier-color);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 14px;
+    position: relative; z-index: 1;
+  }
+  .winner-trophy {
+    font-size: 32px; margin-bottom: 10px;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+  }
+  .winner-prize {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 700; font-size: 20px;
+    line-height: 1.2; color: var(--text);
+    margin-bottom: 12px;
+    position: relative; z-index: 1;
+    min-height: 48px;
+  }
+  .winner-divider {
+    height: 1px; background: var(--glass-border);
+    margin: 14px 0 12px;
+  }
+  .winner-name {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 14px;
+    color: var(--text); margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+  .winner-name.placeholder { color: var(--muted); font-style: italic; }
+  .winner-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .winners-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 56px 20px;
+    border: 1px dashed var(--glass-border);
+    border-radius: 18px;
+    background: var(--glass);
+    color: var(--muted);
+  }
+  .winners-empty p { font-size: 14px; }
+  .winners-empty .big { font-size: 38px; margin-bottom: 10px; }
+
+  /* CHECK COUPON */
+  .check-section { margin-bottom: 40px; }
+  .glass-card {
+    background: var(--glass-strong);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 40px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 24px 64px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .glass-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,230,255,0.6), transparent);
+  }
+  .check-form { max-width: 520px; margin: 0 auto; }
+  .form-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    display: block; margin-bottom: 10px;
+  }
+  .input {
+    width: 100%; padding: 18px 20px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px; color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px; letter-spacing: 0.08em;
+    transition: all 0.25s ease; margin-bottom: 22px;
+  }
+  .input:focus {
+    outline: none; border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 4px rgba(0,230,255,0.12);
+    background: rgba(0,0,0,0.5);
+  }
+  .input::placeholder { color: rgba(142,160,194,0.5); letter-spacing: 0.04em; }
+  .btn-primary {
+    width: 100%; padding: 18px 24px;
+    border: none; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-amber) 100%);
+    color: var(--bg-1);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800; font-size: 17px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s ease;
+    box-shadow: 0 12px 32px -10px rgba(0,230,255,0.5);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -10px rgba(0,230,255,0.7);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary {
+    padding: 12px 20px;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px; background: transparent;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 14px;
+    cursor: pointer; transition: all 0.25s ease;
+  }
+  .btn-secondary:hover {
+    background: var(--glass); border-color: var(--accent-cyan);
+  }
+  .btn-danger {
+    background: rgba(255,85,119,0.12);
+    border: 1px solid rgba(255,85,119,0.3);
+    color: var(--danger);
+    padding: 8px 14px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s ease;
+  }
+  .btn-danger:hover { background: rgba(255,85,119,0.2); }
+
+  /* RESULT */
+  .result-area { margin-top: 28px; min-height: 20px; }
+  .result-card {
+    padding: 32px; border-radius: 18px;
+    text-align: center;
+    animation: slideIn 0.5s ease;
+  }
+  .result-win {
+    background: linear-gradient(135deg, rgba(46,230,166,0.15), rgba(0,230,255,0.08));
+    border: 1px solid rgba(46,230,166,0.4);
+  }
+  .result-lose {
+    background: linear-gradient(135deg, rgba(255,85,119,0.1), rgba(255,181,71,0.05));
+    border: 1px solid rgba(255,85,119,0.25);
+  }
+  .result-invalid {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+  }
+  .result-headline {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800; font-size: 36px;
+    margin-bottom: 14px; letter-spacing: -0.02em;
+  }
+  .result-win .result-headline { color: var(--success); }
+  .result-lose .result-headline { color: var(--accent-amber); }
+  .result-invalid .result-headline { color: var(--muted); }
+  .result-prize {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 28px; font-weight: 600;
+    color: var(--text); margin-bottom: 8px;
+  }
+  .result-meta {
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; margin-bottom: 20px;
+    letter-spacing: 0.05em;
+  }
+  .download-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 26px;
+    background: var(--bg-1); color: var(--success);
+    border: 1px solid var(--success);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 15px;
+    cursor: pointer; transition: all 0.25s ease;
+  }
+  .download-btn:hover { background: var(--success); color: var(--bg-1); }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* OWNER LOGIN FAB */
+  .owner-login-fab {
+    position: fixed;
+    bottom: 22px; right: 22px;
+    z-index: 50;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: rgba(5,8,20,0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; cursor: pointer;
+    transition: all 0.25s ease;
+    opacity: 0.45;
+  }
+  .owner-login-fab:hover {
+    opacity: 1;
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 8px 24px -8px rgba(0,230,255,0.4);
+  }
+  .owner-login-fab .lock { font-size: 12px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(2,4,10,0.78);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-card {
+    background: var(--bg-2);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: 38px 34px;
+    max-width: 420px; width: 100%;
+    position: relative;
+    box-shadow: 0 32px 80px -20px rgba(0,0,0,0.8);
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: transparent; border: none;
+    color: var(--muted); font-size: 22px;
+    cursor: pointer;
+    width: 32px; height: 32px;
+    border-radius: 8px; transition: all 0.2s ease;
+  }
+  .modal-close:hover { background: var(--glass); color: var(--text); }
+  .modal-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800; font-size: 24px;
+    margin-bottom: 6px; letter-spacing: -0.02em;
+  }
+  .modal-sub { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+
+  /* ADMIN */
+  #adminView { display: none; }
+  #adminView.show { display: block; animation: slideIn 0.4s ease; }
+  body.admin-active #publicView { display: none; }
+  .admin-topbar {
+    display: flex;
+    justify-content: space-between; align-items: center;
+    margin-bottom: 28px; padding: 16px 24px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+  }
+  .admin-topbar h2 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800; font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .admin-topbar h2 .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    margin-right: 10px;
+    box-shadow: 0 0 10px var(--success);
+  }
+  .admin-section { margin-bottom: 28px; padding: 32px; }
+  .section-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800; font-size: 22px;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+    letter-spacing: -0.01em;
+  }
+  .section-title::before {
+    content: '';
+    width: 4px; height: 22px;
+    background: linear-gradient(180deg, var(--accent-cyan), var(--accent-magenta));
+    border-radius: 2px;
+  }
+  .prize-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .prize-input-wrap {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .prize-input-wrap label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    color: var(--accent-amber); text-transform: uppercase;
+    margin-bottom: 6px; display: block;
+  }
+  .prize-input-wrap input {
+    width: 100%; background: transparent; border: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500;
+  }
+  .prize-input-wrap input:focus { outline: none; }
+  .add-coupon-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px; margin-bottom: 14px;
+  }
+  .add-coupon-grid.row2 {
+    grid-template-columns: 1.4fr 1fr 110px;
+    align-items: end;
+  }
+  .field { display: flex; flex-direction: column; }
+  .input-sm {
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+  }
+  .input-sm:focus { outline: none; border-color: var(--accent-cyan); }
+  .input-sm.code-input {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.06em;
+  }
+  select.input-sm {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%238ea0c2' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  .add-btn {
+    padding: 12px 16px; border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-cyan), #00a3b8);
+    color: var(--bg-1);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700; font-size: 14px;
+    cursor: pointer; transition: all 0.2s ease;
+  }
+  .add-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -6px var(--accent-cyan);
+  }
+  .hint {
+    font-size: 12px; color: var(--muted);
+    margin-top: 4px; font-style: italic;
+  }
+  .coupon-list {
+    margin-top: 18px; max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: rgba(0,0,0,0.2);
+  }
+  .coupon-list::-webkit-scrollbar { width: 8px; }
+  .coupon-list::-webkit-scrollbar-track { background: transparent; }
+  .coupon-list::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+  .coupon-row {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.4fr 1fr 110px;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    align-items: center;
+    font-size: 13px;
+  }
+  .coupon-row:last-child { border-bottom: none; }
+  .coupon-row .code {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; color: var(--accent-cyan);
+    letter-spacing: 0.05em;
+  }
+  .prize-tag {
+    display: inline-block;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em; white-space: nowrap;
+  }
+  .prize-tag.t1 { background: rgba(255,209,102,0.18); color: var(--accent-gold); border: 1px solid rgba(255,209,102,0.4); }
+  .prize-tag.t2 { background: rgba(192,200,212,0.15); color: #c0c8d4; border: 1px solid rgba(192,200,212,0.4); }
+  .prize-tag.t3 { background: rgba(205,127,50,0.15); color: #d99963; border: 1px solid rgba(205,127,50,0.4); }
+  .prize-tag.t4 { background: rgba(0,230,255,0.15); color: var(--accent-cyan); border: 1px solid rgba(0,230,255,0.4); }
+  .prize-tag.t5 { background: rgba(255,61,138,0.15); color: var(--accent-magenta); border: 1px solid rgba(255,61,138,0.4); }
+  .prize-tag.t0 { background: rgba(142,160,194,0.1); color: var(--muted); border: 1px solid var(--glass-border); }
+  .status {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .status.unused { color: var(--muted); }
+  .status.claimed { color: var(--success); }
+  .empty-state {
+    padding: 36px; text-align: center;
+    color: var(--muted); font-size: 14px;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between; align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .stats-row {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .stat-pill {
+    padding: 6px 12px; border-radius: 20px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--glass-border);
+    color: var(--muted);
+  }
+  .stat-pill strong { color: var(--text); margin-right: 4px; }
+  .save-bar { display: flex; gap: 10px; margin-top: 16px; }
+  .toast {
+    position: fixed;
+    bottom: 80px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 14px 24px;
+    border-radius: 12px;
+    background: rgba(46,230,166,0.18);
+    border: 1px solid var(--success);
+    color: var(--success);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 14px;
+    z-index: 200; opacity: 0;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(12px);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 720px) {
+    .glass-card, .admin-section { padding: 24px 20px; }
+    .add-coupon-grid, .add-coupon-grid.row2 { grid-template-columns: 1fr; }
+    .coupon-row { grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+    .coupon-row > div:nth-child(3) { grid-column: 1 / -1; }
+    .coupon-row > div:nth-child(4) { grid-column: 1 / -1; }
+    .coupon-row > div:nth-child(5) { grid-column: 1 / -1; text-align: right; }
+    h1.title { font-size: 48px; }
+    .winners-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .winner-card { padding: 18px 16px; }
+    .winner-prize { font-size: 17px; min-height: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- PUBLIC VIEW -->
+  <div id="publicView">
+    <header class="hero">
+      <div class="brand-tag"><span class="pulse"></span><span id="shopTagline">YOUR SHOP / MEGA EVENT</span></div>
+      <h1 class="title">Mega <span class="flash">Giveaway</span></h1>
+      <p class="subtitle">Apna coupon code daalo aur turant pata karo aapne kya jeeta hai. Winners ko shop par aakar prize claim karna hoga.</p>
+      <div class="shop-name" id="shopHeader">★ ELECTRONIC SHOP ★</div>
+    </header>
+
+    <section class="winners-showcase">
+      <div class="section-head">
+        <div class="section-eyebrow">★ Lucky Winners ★</div>
+        <h2>Meet Our <em>Top Winners</em></h2>
+      </div>
+      <div class="winners-grid" id="winnersGrid"></div>
+    </section>
+
+    <section class="check-section">
+      <div class="section-head">
+        <div class="section-eyebrow">Check Your Code</div>
+        <h2>Did You <em>Win?</em></h2>
+      </div>
+      <div class="glass-card">
+        <div class="check-form">
+          <label class="form-label">Your Full Name</label>
+          <input type="text" class="input" id="custName" placeholder="Enter your full name" />
+          <label class="form-label">Coupon Code</label>
+          <input type="text" class="input" id="custCode" placeholder="e.g. SHOP-A1B2C3" style="text-transform: uppercase;" />
+          <button class="btn-primary" id="checkBtn">Check My Result →</button>
+          <div class="result-area" id="resultArea"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN VIEW -->
+  <div id="adminView">
+    <div class="admin-topbar">
+      <h2><span class="dot"></span>Owner Dashboard</h2>
+      <button class="btn-secondary" id="backToPublic">← Back to Public Page</button>
+    </div>
+
+    <div class="glass-card admin-section">
+      <h2 class="section-title">Shop Settings</h2>
+      <div class="add-coupon-grid">
+        <div class="field">
+          <label class="form-label">Shop Name</label>
+          <input type="text" class="input-sm" id="shopNameInput" placeholder="e.g. Sharma Electronics" />
+        </div>
+        <div class="field">
+          <label class="form-label">Tagline / Event</label>
+          <input type="text" class="input-sm" id="shopTaglineInput" placeholder="e.g. Diwali Bumper Offer" />
+        </div>
+      </div>
+      <div class="save-bar">
+        <button class="btn-secondary" id="saveShopBtn">Save Shop Info</button>
+      </div>
+    </div>
+
+    <div class="glass-card admin-section">
+      <h2 class="section-title">Default Prize Names (per tier)</h2>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:18px;">These are used when a coupon doesn't have a custom prize name. Override per coupon below.</p>
+      <div class="prize-grid" id="prizeGrid"></div>
+      <div class="save-bar">
+        <button class="btn-secondary" id="savePrizesBtn">Save Prize Names</button>
+      </div>
+    </div>
+
+    <div class="glass-card admin-section">
+      <h2 class="section-title">Add Coupon Codes</h2>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:18px;">
+        Make 10 winners (or any number) and assign a custom prize to each.
+        e.g. Washing Machine, Iron, Mixer Grinder — type whatever you want to give.
+      </p>
+
+      <div class="add-coupon-grid">
+        <div class="field">
+          <label class="form-label">Coupon Code</label>
+          <input type="text" class="input-sm code-input" id="newCode" placeholder="SHOP-A1B2" style="text-transform: uppercase;" />
+        </div>
+        <div class="field">
+          <label class="form-label">Customer Name (optional)</label>
+          <input type="text" class="input-sm" id="newCustomer" placeholder="Leave blank if not pre-assigned" />
+        </div>
+      </div>
+
+      <div class="add-coupon-grid row2">
+        <div class="field">
+          <label class="form-label">Custom Prize Name</label>
+          <input type="text" class="input-sm" id="newPrizeName" placeholder="e.g. Washing Machine, Iron, Mixer..." />
+          <span class="hint">Leave blank to use the default tier name</span>
+        </div>
+        <div class="field">
+          <label class="form-label">Tier</label>
+          <select class="input-sm" id="newPrize">
+            <option value="0">No Prize</option>
+            <option value="1">1st Tier</option>
+            <option value="2">2nd Tier</option>
+            <option value="3">3rd Tier</option>
+            <option value="4">4th Tier</option>
+            <option value="5">5th Tier</option>
+          </select>
+        </div>
+        <button class="add-btn" id="addCouponBtn">+ Add</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="stats-row" id="statsRow"></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" id="exportBtn" style="font-size:13px; padding:8px 14px;">Export CSV</button>
+          <button class="btn-danger" id="clearAllBtn">Clear All</button>
+        </div>
+      </div>
+
+      <div class="coupon-list" id="couponList"></div>
+    </div>
+  </div>
+
+</div>
+
+<button class="owner-login-fab" id="ownerLoginFab">
+  <span class="lock">🔒</span><span>Owner Login</span>
+</button>
+
+<div class="modal-overlay" id="loginModal">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose">×</button>
+    <h3 class="modal-title">Owner Access</h3>
+    <p class="modal-sub">Enter the owner password to manage coupons and winners.</p>
+    <label class="form-label">Password</label>
+    <input type="password" class="input" id="adminPass" placeholder="••••••••" />
+    <button class="btn-primary" id="adminLoginBtn">Unlock Dashboard</button>
+    <p style="margin-top:18px; font-size:11px; color:var(--muted); text-align:center; font-family:'JetBrains Mono',monospace;">
+      Default: <span style="color:var(--accent-amber)">admin123</span> · Change in code (ADMIN_PASSWORD)
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_PASSWORD = "admin123";   // ← change this for security
+const MAX_WINNERS_TO_SHOW = 10;
+const STORE_KEY = "shopGiveawayData_v2";
+
+const defaultData = {
+  shop: { name: "Electronic Shop", tagline: "Your Shop / Mega Event" },
+  prizes: {
+    "1": "Smart LED TV",
+    "2": "Bluetooth Speaker",
+    "3": "Wireless Earbuds",
+    "4": "Power Bank 20000mAh",
+    "5": "USB Cable + Charger"
+  },
+  coupons: []
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) {
+      const v1 = localStorage.getItem("shopGiveawayData_v1");
+      if (v1) {
+        const p = JSON.parse(v1);
+        p.coupons = (p.coupons || []).map(c => ({
+          ...c, customPrize: c.customPrize || "",
+          addedAt: c.addedAt || new Date().toISOString()
+        }));
+        return p;
+      }
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+    const parsed = JSON.parse(raw);
+    return { ...defaultData, ...parsed,
+      shop: { ...defaultData.shop, ...(parsed.shop||{}) },
+      prizes: { ...defaultData.prizes, ...(parsed.prizes||{}) }
+    };
+  } catch { return JSON.parse(JSON.stringify(defaultData)); }
+}
+
+function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function ordinal(n) {
+  const s = ["th","st","nd","rd"], v = n % 100;
+  return n + (s[(v-20)%10] || s[v] || s[0]);
+}
+
+function getPrizeName(coupon) {
+  if (coupon.customPrize && coupon.customPrize.trim()) return coupon.customPrize.trim();
+  const tier = Number(coupon.prize) || 0;
+  if (tier === 0) return "";
+  return state.prizes[tier] || ("Prize " + tier);
+}
+
+function toast(msg, type = "success") {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.style.background = type === "error" ? "rgba(255,85,119,0.18)" : "rgba(46,230,166,0.18)";
+  t.style.borderColor = type === "error" ? "var(--danger)" : "var(--success)";
+  t.style.color = type === "error" ? "var(--danger)" : "var(--success)";
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function renderHeader() {
+  $("#shopHeader").textContent = "★ " + state.shop.name.toUpperCase() + " ★";
+  $("#shopTagline").textContent = state.shop.tagline.toUpperCase();
+}
+
+const TROPHIES = { 1: "🏆", 2: "🥈", 3: "🥉", 4: "🎁", 5: "🎉" };
+
+function renderWinners() {
+  const grid = $("#winnersGrid");
+  const winners = state.coupons
+    .filter(c => Number(c.prize) > 0)
+    .sort((a, b) => {
+      const ta = Number(a.prize), tb = Number(b.prize);
+      if (ta !== tb) return ta - tb;
+      return (a.addedAt || "").localeCompare(b.addedAt || "");
+    })
+    .slice(0, MAX_WINNERS_TO_SHOW);
+
+  if (winners.length === 0) {
+    grid.innerHTML = `
+      <div class="winners-empty">
+        <div class="big">🎁</div>
+        <p>Winners will be announced soon!<br>Owner is finalizing the lucky list.</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = winners.map((c, i) => {
+    const tier = Number(c.prize);
+    const trophy = TROPHIES[tier] || "🎉";
+    const prize = getPrizeName(c) || ("Prize " + tier);
+    const name = c.customer && c.customer.trim()
+      ? `<div class="winner-name">${escapeHTML(c.customer.trim().toUpperCase())}</div>`
+      : `<div class="winner-name placeholder">Awaiting Claim</div>`;
+    const codeMasked = c.code.length > 4
+      ? c.code.slice(0, c.code.length - 3) + "***"
+      : c.code;
+    return `
+      <div class="winner-card tier-${tier}" style="animation-delay: ${i * 60}ms">
+        <div class="winner-badge">${ordinal(tier)} Prize</div>
+        <div class="winner-trophy">${trophy}</div>
+        <div class="winner-prize">${escapeHTML(prize)}</div>
+        <div class="winner-divider"></div>
+        ${name}
+        <div class="winner-code">Code: ${escapeHTML(codeMasked)}</div>
+      </div>`;
+  }).join("");
+}
+
+$("#checkBtn").addEventListener("click", () => {
+  const name = $("#custName").value.trim();
+  const code = $("#custCode").value.trim().toUpperCase();
+  const out = $("#resultArea");
+
+  if (!name) { out.innerHTML = invalidCard("Please enter your name first."); return; }
+  if (!code) { out.innerHTML = invalidCard("Please enter your coupon code."); return; }
+
+  const coupon = state.coupons.find(c => c.code.toUpperCase() === code);
+  if (!coupon) {
+    out.innerHTML = invalidCard("This coupon code is not valid. Please check and try again.");
+    return;
+  }
+
+  if (coupon.customer && coupon.customer.trim() &&
+      coupon.customer.trim().toLowerCase() !== name.toLowerCase()) {
+    out.innerHTML = invalidCard("This coupon is registered to a different customer.");
+    return;
+  }
+
+  if (!coupon.claimed) {
+    coupon.claimed = true;
+    coupon.claimedBy = name;
+    coupon.claimedAt = new Date().toISOString();
+    saveState();
+    renderWinners();
+  }
+
+  const tier = Number(coupon.prize) || 0;
+
+  if (tier === 0) {
+    out.innerHTML = `
+      <div class="result-card result-lose">
+        <div class="result-headline">Better Luck Next Time!</div>
+        <div class="result-meta">Code: ${escapeHTML(code)}</div>
+        <p style="color:var(--muted); max-width:340px; margin:0 auto;">Thank you for participating. Visit ${escapeHTML(state.shop.name)} again — your next coupon might be the winner!</p>
+      </div>`;
+    return;
+  }
+
+  const prizeName = getPrizeName(coupon);
+  const tierLabel = ordinal(tier);
+
+  out.innerHTML = `
+    <div class="result-card result-win">
+      <div class="result-headline">🎉 Congratulations!</div>
+      <div class="result-prize">${tierLabel} Prize Winner</div>
+      <div style="font-family:'Bricolage Grotesque'; font-size:22px; font-weight:600; color:var(--accent-amber); margin-bottom:14px;">
+        ${escapeHTML(prizeName)}
+      </div>
+      <div class="result-meta">Code: ${escapeHTML(code)} · Winner: ${escapeHTML(name)}</div>
+      <button class="download-btn" id="dlBtn">⬇  Download Winner Certificate (PDF)</button>
+      <p style="margin-top:16px; font-size:12px; color:var(--muted);">Please bring this certificate to ${escapeHTML(state.shop.name)} to claim your prize.</p>
+    </div>`;
+
+  $("#dlBtn").addEventListener("click", () => generatePDF(name, code, tierLabel, prizeName));
+});
+
+function invalidCard(msg) {
+  return `
+    <div class="result-card result-invalid">
+      <div class="result-headline">Invalid</div>
+      <p style="color:var(--muted);">${escapeHTML(msg)}</p>
+    </div>`;
+}
+
+function generatePDF(name, code, tier, prizeName) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  const W = 297, H = 210;
+
+  doc.setFillColor(245, 240, 225);
+  doc.rect(0, 0, W, H, "F");
+  doc.setDrawColor(180, 130, 50);
+  doc.setLineWidth(2);
+  doc.rect(8, 8, W-16, H-16);
+  doc.setLineWidth(0.4);
+  doc.rect(12, 12, W-24, H-24);
+
+  doc.setFillColor(20, 30, 60);
+  doc.rect(20, 22, W-40, 22, "F");
+  doc.setTextColor(255, 220, 130);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  doc.text("WINNER CERTIFICATE", W/2, 36, { align: "center" });
+
+  doc.setTextColor(60, 50, 30);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text(state.shop.name.toUpperCase(), W/2, 58, { align: "center" });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.setTextColor(120, 100, 70);
+  doc.text(state.shop.tagline, W/2, 66, { align: "center" });
+
+  doc.setFontSize(13);
+  doc.setTextColor(100, 80, 50);
+  doc.text("This certificate is proudly awarded to", W/2, 88, { align: "center" });
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(30);
+  doc.setTextColor(20, 30, 60);
+  doc.text(name, W/2, 108, { align: "center" });
+
+  const nameWidth = doc.getTextWidth(name);
+  doc.setDrawColor(180, 130, 50);
+  doc.setLineWidth(0.6);
+  doc.line(W/2 - nameWidth/2 - 4, 112, W/2 + nameWidth/2 + 4, 112);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(13);
+  doc.setTextColor(80, 60, 40);
+  doc.text(`For winning the ${tier} Prize in the Mega Giveaway:`, W/2, 128, { align: "center" });
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.setTextColor(180, 80, 30);
+  doc.text(prizeName, W/2, 145, { align: "center" });
+
+  doc.setDrawColor(180, 130, 50);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(W/2 - 35, 158, 70, 14, 2, 2);
+  doc.setFontSize(9);
+  doc.setTextColor(120, 100, 70);
+  doc.setFont("helvetica", "normal");
+  doc.text("COUPON CODE", W/2, 163, { align: "center" });
+  doc.setFontSize(13);
+  doc.setTextColor(20, 30, 60);
+  doc.setFont("courier", "bold");
+  doc.text(code, W/2, 169, { align: "center" });
+
+  const date = new Date().toLocaleDateString("en-IN", { day:"numeric", month:"long", year:"numeric" });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.setTextColor(120, 100, 70);
+  doc.text("Date of Issue: " + date, 30, H - 22);
+  doc.text("Authorised Signature", W - 30, H - 22, { align: "right" });
+  doc.setDrawColor(120, 100, 70);
+  doc.line(W - 75, H - 28, W - 30, H - 28);
+
+  doc.setFontSize(8);
+  doc.setTextColor(140, 120, 90);
+  doc.text(`Please present this certificate at ${state.shop.name} to claim your prize.`, W/2, H - 14, { align: "center" });
+
+  doc.setFillColor(180, 130, 50);
+  [[18,18],[W-18,18],[18,H-18],[W-18,H-18]].forEach(([x,y]) => {
+    doc.circle(x, y, 1.5, "F");
+  });
+
+  doc.save(`Winner_Certificate_${code}.pdf`);
+}
+
+/* Owner login */
+$("#ownerLoginFab").addEventListener("click", () => {
+  $("#loginModal").classList.add("show");
+  setTimeout(() => $("#adminPass").focus(), 100);
+});
+$("#modalClose").addEventListener("click", () => {
+  $("#loginModal").classList.remove("show");
+  $("#adminPass").value = "";
+});
+$("#loginModal").addEventListener("click", (e) => {
+  if (e.target.id === "loginModal") {
+    $("#loginModal").classList.remove("show");
+    $("#adminPass").value = "";
+  }
+});
+$("#adminLoginBtn").addEventListener("click", () => {
+  if ($("#adminPass").value === ADMIN_PASSWORD) {
+    $("#loginModal").classList.remove("show");
+    $("#adminPass").value = "";
+    document.body.classList.add("admin-active");
+    $("#adminView").classList.add("show");
+    $("#ownerLoginFab").style.display = "none";
+    populateAdminFields();
+    renderCouponList();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    toast("Wrong password", "error");
+  }
+});
+$("#adminPass").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("#adminLoginBtn").click();
+});
+$("#backToPublic").addEventListener("click", () => {
+  document.body.classList.remove("admin-active");
+  $("#adminView").classList.remove("show");
+  $("#ownerLoginFab").style.display = "";
+  renderHeader();
+  renderWinners();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* Admin */
+function populateAdminFields() {
+  $("#shopNameInput").value = state.shop.name;
+  $("#shopTaglineInput").value = state.shop.tagline;
+  renderPrizeInputs();
+}
+
+$("#saveShopBtn").addEventListener("click", () => {
+  state.shop.name = $("#shopNameInput").value.trim() || "Electronic Shop";
+  state.shop.tagline = $("#shopTaglineInput").value.trim() || "Mega Event";
+  saveState();
+  renderHeader();
+  toast("Shop info saved");
+});
+
+function renderPrizeInputs() {
+  const grid = $("#prizeGrid");
+  grid.innerHTML = "";
+  for (let i = 1; i <= 5; i++) {
+    const wrap = document.createElement("div");
+    wrap.className = "prize-input-wrap";
+    wrap.innerHTML = `
+      <label>${ordinal(i)} Tier — Default Prize</label>
+      <input type="text" data-tier="${i}" value="${escapeHTML(state.prizes[i] || "")}" placeholder="Prize name" />`;
+    grid.appendChild(wrap);
+  }
+}
+
+$("#savePrizesBtn").addEventListener("click", () => {
+  $$("#prizeGrid input").forEach(inp => {
+    state.prizes[inp.dataset.tier] = inp.value.trim() || ("Prize " + inp.dataset.tier);
+  });
+  saveState();
+  renderCouponList();
+  renderWinners();
+  toast("Prize names saved");
+});
+
+$("#addCouponBtn").addEventListener("click", () => {
+  const code = $("#newCode").value.trim().toUpperCase();
+  const customer = $("#newCustomer").value.trim();
+  const customPrize = $("#newPrizeName").value.trim();
+  const prize = parseInt($("#newPrize").value, 10);
+
+  if (!code) { toast("Enter a coupon code", "error"); return; }
+  if (state.coupons.find(c => c.code === code)) {
+    toast("This code already exists", "error"); return;
+  }
+  if (customPrize && prize === 0) {
+    toast("Custom prize needs a tier (1-5)", "error"); return;
+  }
+
+  state.coupons.unshift({
+    code, customer, prize, customPrize,
+    claimed: false, claimedBy: null, claimedAt: null,
+    addedAt: new Date().toISOString()
+  });
+  saveState();
+  $("#newCode").value = "";
+  $("#newCustomer").value = "";
+  $("#newPrizeName").value = "";
+  $("#newPrize").value = "0";
+  renderCouponList();
+  renderWinners();
+  toast("Coupon added: " + code);
+});
+
+$("#newCode").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("#addCouponBtn").click();
+});
+$("#newPrizeName").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("#addCouponBtn").click();
+});
+
+function renderCouponList() {
+  const list = $("#couponList");
+  const stats = $("#statsRow");
+
+  const total = state.coupons.length;
+  const winners = state.coupons.filter(c => Number(c.prize) > 0).length;
+  const claimed = state.coupons.filter(c => c.claimed).length;
+  stats.innerHTML = `
+    <span class="stat-pill"><strong>${total}</strong>Total</span>
+    <span class="stat-pill"><strong>${winners}</strong>Winners</span>
+    <span class="stat-pill"><strong>${claimed}</strong>Claimed</span>
+  `;
+
+  if (state.coupons.length === 0) {
+    list.innerHTML = `<div class="empty-state">No coupons added yet. Add your first coupon above.</div>`;
+    return;
+  }
+
+  list.innerHTML = state.coupons.map(c => {
+    const tier = Number(c.prize) || 0;
+    const tierLabel = tier === 0 ? "No Prize" : ordinal(tier);
+    const prizeName = getPrizeName(c);
+    return `
+      <div class="coupon-row">
+        <div class="code">${escapeHTML(c.code)}</div>
+        <div style="color:var(--muted);">${escapeHTML(c.customer || "—")}</div>
+        <div style="color:var(--text); font-weight:500;">${escapeHTML(prizeName || "—")}</div>
+        <div><span class="prize-tag t${tier}">${escapeHTML(tierLabel)}</span></div>
+        <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px;">
+          <span class="status ${c.claimed ? 'claimed' : 'unused'}">${c.claimed ? '✓' : '○'}</span>
+          <button class="btn-danger" data-del="${escapeHTML(c.code)}">✕</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  list.querySelectorAll("[data-del]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const code = btn.dataset.del;
+      if (confirm("Delete coupon " + code + "?")) {
+        state.coupons = state.coupons.filter(c => c.code !== code);
+        saveState();
+        renderCouponList();
+        renderWinners();
+        toast("Coupon deleted");
+      }
+    });
+  });
+}
+
+$("#clearAllBtn").addEventListener("click", () => {
+  if (state.coupons.length === 0) { toast("No coupons to clear", "error"); return; }
+  if (confirm("Delete ALL coupons? This cannot be undone.")) {
+    state.coupons = [];
+    saveState();
+    renderCouponList();
+    renderWinners();
+    toast("All coupons cleared");
+  }
+});
+
+$("#exportBtn").addEventListener("click", () => {
+  if (state.coupons.length === 0) { toast("Nothing to export", "error"); return; }
+  const rows = [["Code","Customer","Tier","Prize","Status","Claimed By","Claimed At","Added At"]];
+  state.coupons.forEach(c => {
+    const tier = Number(c.prize) || 0;
+    rows.push([
+      c.code, c.customer || "",
+      tier === 0 ? "No Prize" : ordinal(tier),
+      getPrizeName(c),
+      c.claimed ? "Claimed" : "Unused",
+      c.claimedBy || "", c.claimedAt || "", c.addedAt || ""
+    ]);
+  });
+  const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "coupons-export.csv";
+  a.click();
+  toast("CSV exported");
+});
+
+renderHeader();
+renderWinners();
+</script>
+</body>
+</html>
